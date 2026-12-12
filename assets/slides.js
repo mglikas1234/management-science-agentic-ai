@@ -19,6 +19,8 @@
     count.textContent = (i + 1) + ' / ' + slides.length;
     bar.style.width = ((i + 1) / slides.length * 100) + '%';
     if (history.replaceState) history.replaceState(null, '', '#' + (i + 1));
+    clearTimeout(window.__lt);
+    window.__lt = setTimeout(function () { if (window.Course) Course.log('slide_view', { deck: document.title, slide: i + 1, of: slides.length }); }, 1200);
   }
 
   function reveal(list, picked) {
@@ -29,6 +31,7 @@
       if (li.getAttribute('data-k') === ans) li.classList.add('right');
     });
     if (picked && picked.getAttribute('data-k') !== ans) picked.classList.add('wrong');
+    if (window.Course) Course.log('slide_quiz', { deck: document.title, slide: i + 1, picked: picked ? picked.getAttribute('data-k') : 'revealed', correct: picked ? picked.getAttribute('data-k') === ans : null });
   }
 
   stage.addEventListener('click', function (e) {
@@ -40,6 +43,7 @@
   document.getElementById('next').onclick = function () { show(i + 1); };
   document.getElementById('pr').onclick = function () { window.print(); };
   function fs() {
+    if (window.Course) Course.log('fullscreen', document.title);
     if (!document.fullscreenElement) { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
     else if (document.exitFullscreen) document.exitFullscreen();
   }

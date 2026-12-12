@@ -25,6 +25,7 @@
           if (!good) btn.classList.add('wrong');
           fb.textContent = good ? 'Correct.' : 'Not quite: the answer is (' + ans + ').';
           fb.className = 'fb ' + (good ? 'good' : 'bad');
+          if (window.Course) Course.log('quiz_answer', { quiz: quiz.id, question: Array.prototype.indexOf.call(qs, q) + 1, picked: k, correct: good });
           update();
         });
       });
@@ -43,13 +44,14 @@
   // Highlight current section in the chapter table of contents
   var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
   if (links.length && 'IntersectionObserver' in window) {
-    var map = {};
+    var map = {}, seen = {};
     links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
     var obs = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (e.isIntersecting) {
           links.forEach(function (a) { a.classList.remove('on'); });
           var a = map[e.target.id]; if (a) a.classList.add('on');
+          if (window.Course && !seen[e.target.id]) { seen[e.target.id] = 1; Course.log('section_view', e.target.id); }
         }
       });
     }, { rootMargin: '-70px 0px -70% 0px' });
